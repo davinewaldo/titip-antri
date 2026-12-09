@@ -36,9 +36,9 @@ function AmberBadge({ children }: { children: string }) {
 
 /** Label area ruangan dari kode. */
 const AREA_LABEL: Record<string, string> = {
-  indoor: "Indoor AC Main Hall",
-  veranda: "Colonial Veranda",
-  vip: "Private VIP Salon",
+  "non-smoking": "Non Smoking",
+  smoking: "Smoking",
+  private: "Private Room",
 };
 
 /** Halaman 06 — Data Pemesan & Konfirmasi. */

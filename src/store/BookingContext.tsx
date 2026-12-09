@@ -62,7 +62,7 @@ const INITIAL: BookingState = {
   otp: "",
   restaurant: DEFAULT_RESTAURANT,
   guestCount: "4",
-  area: "indoor",
+  area: "non-smoking",
   customerName: "Budi Santoso",
   customerPhone: "+62 812-9883-4120",
   note: "Perayaan ulang tahun kecil & 1 high chair anak.",

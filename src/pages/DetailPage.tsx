@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { DoorOpen, Snowflake, Trees } from "lucide-react";
+import { Ban, Cigarette, DoorClosed } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import MobileFrame from "../components/MobileFrame";
 import TopNav from "../components/TopNav";
@@ -13,22 +13,22 @@ const guestOptions = ["1", "2", "4", "6", "8+"];
 
 const areas = [
   {
-    key: "indoor",
-    icon: Snowflake,
-    title: "Indoor AC Main Hall",
-    desc: "Sejuk · Live piano akustik",
+    key: "non-smoking",
+    icon: Ban,
+    title: "Non Smoking",
+    desc: "Area bebas asap rokok",
   },
   {
-    key: "veranda",
-    icon: Trees,
-    title: "Colonial Veranda",
-    desc: "Semi-outdoor · Taman rindang",
+    key: "smoking",
+    icon: Cigarette,
+    title: "Smoking",
+    desc: "Area khusus merokok",
   },
   {
-    key: "vip",
-    icon: DoorOpen,
-    title: "Private VIP Salon",
-    desc: "Privat · Minimum 4 tamu",
+    key: "private",
+    icon: DoorClosed,
+    title: "Private Room",
+    desc: "Ruang privat · Minimum 4 tamu",
   },
 ];
 

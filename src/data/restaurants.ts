@@ -11,15 +11,32 @@ import type { Restaurant } from "../store/BookingContext";
 const ESTIMATES = ["10–15 menit", "15–20 menit", "20–30 menit", "30–45 menit"];
 
 /**
- * Foto placeholder legal BERTEMA MAKANAN/RESTORAN dari LoremFlickr (gratis).
- * Tag mengikuti jenis tempat; `/lock/<n>` mengunci foto agar tiap restoran
- * mendapat gambar yang stabil (tidak berubah tiap refresh).
+ * Gambar restoran dibuat LANGSUNG sebagai SVG (data-URI) -- tanpa internet,
+ * tidak akan broken, legal. Tiap restoran dapat warna gradien berbeda
+ * (dari id) + ikon piring & sendok-garpu. Fine Dining vs Kuliner Legenda
+ * memakai palet warna yang sedikit berbeda.
  */
 function photoFor(id: string, kind: "Fine Dining" | "Kuliner Legenda"): string {
-  const tags = kind === "Fine Dining" ? "restaurant,fine,dining" : "food,indonesian,cafe";
-  // angka kunci unik dari id -> foto konsisten per restoran
-  const lock = (Array.from(id).reduce((a, c) => a + c.charCodeAt(0), 0) % 900) + 1;
-  return `https://loremflickr.com/400/300/${tags}/all?lock=${lock}`;
+  const h = Array.from(id).reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
+  const base = kind === "Fine Dining" ? h : (h + 180) % 360;
+  const c1 = `hsl(${base} 55% 32%)`;
+  const c2 = `hsl(${(base + 40) % 360} 60% 18%)`;
+  const plate = "#f4e9d8";
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/>
+  </linearGradient></defs>
+  <rect width="400" height="300" fill="url(#g)"/>
+  <circle cx="200" cy="150" r="78" fill="${plate}" opacity="0.95"/>
+  <circle cx="200" cy="150" r="60" fill="none" stroke="${c2}" stroke-width="3" opacity="0.5"/>
+  <circle cx="200" cy="150" r="30" fill="${c1}" opacity="0.85"/>
+  <rect x="116" y="120" width="5" height="60" rx="2.5" fill="${plate}"/>
+  <rect x="279" y="120" width="5" height="60" rx="2.5" fill="${plate}"/>
+  <rect x="274" y="120" width="5" height="22" rx="2.5" fill="${plate}"/>
+  <rect x="284" y="120" width="5" height="22" rx="2.5" fill="${plate}"/>
+</svg>`.trim();
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
 type Seed = {

@@ -25,9 +25,9 @@ function GreenBadge({ children }: { children: string }) {
 
 /** Halaman 07 — Checkout (layanan antrean digital gratis). */
 const AREA_LABEL: Record<string, string> = {
-  indoor: "Indoor AC Main Hall",
-  veranda: "Colonial Veranda",
-  vip: "Private VIP Salon",
+  "non-smoking": "Non Smoking",
+  smoking: "Smoking",
+  private: "Private Room",
 };
 
 export default function CheckoutPage() {

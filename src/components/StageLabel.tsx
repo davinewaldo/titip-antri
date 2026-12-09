@@ -1,13 +1,9 @@
 /**
- * Label tahap di bawah navigation, mis. "01 / 11 · SELAMAT DATANG".
- * Mono, amber-soft, 10px, uppercase (teks sudah uppercase dari sumber).
+ * Label tahap (mis. "01 / 11 · SELAMAT DATANG) DINONAKTIFKAN atas permintaan.
+ * Komponen sengaja tidak merender apa pun, sehingga label hilang di semua
+ * halaman tanpa perlu mengubah tiap file halaman. Prop `children` tetap
+ * diterima agar pemanggilan di halaman tidak error.
  */
-export default function StageLabel({ children }: { children: string }) {
-  return (
-    <div className="flex w-full shrink-0 items-start px-5 pb-1.5 pt-4">
-      <p className="whitespace-nowrap font-mono text-[10px] font-bold text-amber-soft">
-        {children}
-      </p>
-    </div>
-  );
+export default function StageLabel(_props: { children: string }) {
+  return null;
 }
