@@ -4,57 +4,44 @@ import { useNavigate } from "react-router-dom";
 import MobileFrame from "../components/MobileFrame";
 import TopNav from "../components/TopNav";
 import StageLabel from "../components/StageLabel";
-import StatusBadge from "../components/StatusBadge";
 import ActionBar from "../components/ActionBar";
 import PrimaryButton from "../components/PrimaryButton";
 import { useBooking, type Restaurant } from "../store/BookingContext";
-import featured from "/assets/resto-featured.png";
-import alt from "/assets/resto-alt.png";
+import { RESTAURANTS, CATEGORIES, CITIES } from "../data/restaurants";
 
-const categories = ["Semua (22)", "Fine Dining", "Kuliner Legenda"];
-
-const FEATURED: Restaurant = {
-  id: "de-soematra",
-  name: "De Soematra 1897",
-  category: "HERITAGE FINE DINING",
-  rating: "4.9",
-  address: "Jl. Sumatera No.88, Gubeng, Surabaya",
-  priceTier: "$$$$",
-  estimate: "15–20 menit",
-};
-
-const ALT: Restaurant = {
-  id: "1914-surabaya",
-  name: "1914 Surabaya (The Consulate)",
-  category: "COLONIAL BISTRO",
-  rating: "4.8",
-  address: "Jl. Taman Apsari, Surabaya",
-  priceTier: "$$$",
-  estimate: "±25 menit",
-};
-
-/** Halaman 04 — Eksplor Restoran (kategori & restoran interaktif). */
+/** Halaman 04 — Eksplor Restoran (daftar restoran Surabaya & Malang). */
 export default function EksplorPage() {
   const navigate = useNavigate();
   const booking = useBooking();
-  const [category, setCategory] = useState(categories[0]);
+  const [city, setCity] = useState<string>("Surabaya");
+  const [category, setCategory] = useState<string>("Semua");
   const [query, setQuery] = useState("");
-  const [selectedId, setSelectedId] = useState(FEATURED.id);
+  const [selectedId, setSelectedId] = useState(RESTAURANTS[0].id);
 
-  const chosen = selectedId === FEATURED.id ? FEATURED : ALT;
-
-  // Filter sederhana berdasarkan teks pencarian
   const q = query.trim().toLowerCase();
-  const showFeatured = useMemo(
-    () => !q || FEATURED.name.toLowerCase().includes(q),
-    [q]
+
+  const list = useMemo(
+    () =>
+      RESTAURANTS.filter((r) => {
+        if (r.city !== city) return false;
+        if (category !== "Semua" && r.category !== category) return false;
+        if (q && !r.name.toLowerCase().includes(q) && !r.address.toLowerCase().includes(q))
+          return false;
+        return true;
+      }),
+    [city, category, q]
   );
-  const showAlt = useMemo(() => !q || ALT.name.toLowerCase().includes(q), [q]);
+
+  const chosen: Restaurant | undefined =
+    list.find((r) => r.id === selectedId) ?? list[0];
 
   const handleNext = () => {
+    if (!chosen) return;
     booking.set("restaurant", chosen);
     navigate("/detail");
   };
+
+  const shortName = (name: string) => name.split(" (")[0];
 
   return (
     <MobileFrame>
@@ -62,10 +49,34 @@ export default function EksplorPage() {
       <StageLabel>04 / 11 · EKSPLOR RESTORAN</StageLabel>
 
       <main className="flex min-h-0 flex-1 flex-col items-start gap-4 overflow-y-auto px-5 pb-3 pt-2.5">
-        {/* Location filter */}
+        {/* Filter kota */}
         <div className="flex w-full items-start gap-2">
-          <StatusBadge>SURABAYA</StatusBadge>
-          <StatusBadge>MALANG</StatusBadge>
+          {CITIES.map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => {
+                setCity(c);
+                setSelectedId("");
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-pill px-2.5 py-[5px] transition-colors ${
+                city === c ? "bg-amber-badge" : "bg-surface"
+              }`}
+            >
+              <span
+                className={`size-[5px] shrink-0 rounded-pill ${
+                  city === c ? "bg-amber" : "bg-muted"
+                }`}
+              />
+              <span
+                className={`whitespace-nowrap font-mono text-[10px] font-bold uppercase ${
+                  city === c ? "text-amber-soft" : "text-muted"
+                }`}
+              >
+                {c}
+              </span>
+            </button>
+          ))}
         </div>
 
         <h1 className="w-full font-display text-[26px] font-bold leading-[1.2] text-white">
@@ -83,9 +94,9 @@ export default function EksplorPage() {
           />
         </div>
 
-        {/* Categories */}
+        {/* Kategori */}
         <div className="flex w-full items-start gap-2">
-          {categories.map((c) => (
+          {CATEGORIES.map((c) => (
             <button
               key={c}
               type="button"
@@ -99,70 +110,48 @@ export default function EksplorPage() {
           ))}
         </div>
 
-        {/* Featured restaurant */}
-        {showFeatured && (
-          <button
-            type="button"
-            onClick={() => setSelectedId(FEATURED.id)}
-            className={`flex w-full flex-col overflow-hidden rounded-card bg-surface text-left ring-2 transition-all ${
-              selectedId === FEATURED.id ? "ring-amber" : "ring-transparent"
-            }`}
-          >
-            <div className="h-[142px] w-full overflow-hidden rounded-card">
-              <img src={featured} alt="De Soematra 1897" className="size-full object-cover" />
-            </div>
-            <div className="flex w-full flex-col gap-[7px] p-3.5">
-              <div className="flex w-full items-center gap-3 text-xs leading-[1.5]">
-                <span className="flex-1 text-muted">HERITAGE FINE DINING</span>
-                <span className="font-semibold text-amber-soft">★ 4.9</span>
-              </div>
-              <p className="w-full font-display text-[21px] font-bold leading-[1.2] text-white">
-                De Soematra 1897
-              </p>
-              <p className="w-full text-[11px] leading-[1.5] text-muted">
-                Gubeng, Surabaya · $$$$
-              </p>
-              <div className="flex w-full items-center gap-3 text-xs leading-[1.5]">
-                <span className="flex-1 text-muted">Estimasi antrean</span>
-                <span className="font-semibold text-amber-soft">15–20 menit</span>
-              </div>
-            </div>
-          </button>
-        )}
+        <p className="w-full text-[11px] text-muted">
+          {list.length} restoran di {city}
+        </p>
 
-        {/* Alternative restaurant */}
-        {showAlt && (
-          <button
-            type="button"
-            onClick={() => setSelectedId(ALT.id)}
-            className={`flex w-full items-start gap-3 rounded-card bg-surface p-2.5 text-left ring-2 transition-all ${
-              selectedId === ALT.id ? "ring-amber" : "ring-transparent"
-            }`}
-          >
-            <div className="h-[62px] w-[65px] shrink-0 overflow-hidden rounded-card">
-              <img src={alt} alt="1914 Surabaya" className="size-full object-cover" />
-            </div>
-            <div className="flex flex-1 flex-col gap-1 leading-[1.5]">
-              <p className="w-full text-xs font-semibold text-white">
-                1914 Surabaya (The Consulate)
-              </p>
-              <p className="w-full text-[11px] text-muted">
-                ★ 4.8 · 6 antrean · ±25 menit
-              </p>
-            </div>
-          </button>
-        )}
+        {/* Daftar restoran */}
+        {list.map((r) => {
+          const selected = chosen?.id === r.id;
+          return (
+            <button
+              key={r.id}
+              type="button"
+              onClick={() => setSelectedId(r.id)}
+              className={`flex w-full items-start gap-3 rounded-card bg-surface p-2.5 text-left ring-2 transition-all ${
+                selected ? "ring-amber" : "ring-transparent"
+              }`}
+            >
+              <div className="h-[62px] w-[65px] shrink-0 overflow-hidden rounded-card">
+                <img src={r.photo} alt={r.name} className="size-full object-cover" />
+              </div>
+              <div className="flex min-w-0 flex-1 flex-col gap-1 leading-[1.5]">
+                <p className="truncate text-xs font-semibold text-white">{r.name}</p>
+                <p className="truncate text-[10px] text-muted">{r.address}</p>
+                <div className="flex items-center gap-2 text-[10px]">
+                  <span className="font-semibold text-amber-soft">★ {r.rating}</span>
+                  <span className="text-muted">· {r.category}</span>
+                  <span className="text-muted">· antre {r.estimate}</span>
+                </div>
+              </div>
+            </button>
+          );
+        })}
 
-        {!showFeatured && !showAlt && (
+        {list.length === 0 && (
           <p className="w-full py-6 text-center text-xs text-muted">
-            Tidak ada restoran yang cocok dengan "{query}".
+            Tidak ada restoran yang cocok dengan filter "{query || category}".
           </p>
         )}
       </main>
 
       <ActionBar secondary="Eksplor     ·     Antrean Saya     ·     Riwayat     ·     Profil">
-        <PrimaryButton onClick={handleNext}>
-          Pilih {chosen.name.split(" (")[0]}
+        <PrimaryButton onClick={handleNext} disabled={!chosen}>
+          {chosen ? `Pilih ${shortName(chosen.name)}` : "Pilih restoran"}
         </PrimaryButton>
       </ActionBar>
     </MobileFrame>

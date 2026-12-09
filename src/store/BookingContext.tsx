@@ -15,6 +15,8 @@ export type Restaurant = {
   address: string;
   priceTier: string;
   estimate: string;
+  city: string;
+  photo: string;
 };
 
 /** Seluruh state pemesanan yang mengalir antar halaman. */
@@ -44,13 +46,15 @@ type BookingContextType = BookingState & {
 };
 
 const DEFAULT_RESTAURANT: Restaurant = {
-  id: "de-soematra",
-  name: "De Soematra 1897",
-  category: "HERITAGE FINE DINING",
-  rating: "4.9",
-  address: "Jl. Sumatera No.88, Gubeng, Surabaya",
-  priceTier: "$$$$",
+  id: "union-pakuwon",
+  name: "UNION Pakuwon Mall",
+  category: "Fine Dining",
+  rating: "4.7",
+  address: "LG, Pakuwon Mall, Jl. Puncak Indah Lontar II No.2, Wiyung, Surabaya",
+  priceTier: "± Rp250.000",
   estimate: "15–20 menit",
+  city: "Surabaya",
+  photo: "/assets/resto-featured.png",
 };
 
 const INITIAL: BookingState = {
