@@ -11,12 +11,15 @@ import type { Restaurant } from "../store/BookingContext";
 const ESTIMATES = ["10–15 menit", "15–20 menit", "20–30 menit", "30–45 menit"];
 
 /**
- * Foto placeholder legal & beragam dari Lorem Picsum (gratis, bebas pakai).
- * `seed` dari id restoran -> tiap restoran dapat foto berbeda yang STABIL
- * (tidak berubah tiap refresh) dan URL-nya dijamin mengembalikan gambar.
+ * Foto placeholder legal BERTEMA MAKANAN/RESTORAN dari LoremFlickr (gratis).
+ * Tag mengikuti jenis tempat; `/lock/<n>` mengunci foto agar tiap restoran
+ * mendapat gambar yang stabil (tidak berubah tiap refresh).
  */
-function photoFor(id: string): string {
-  return `https://picsum.photos/seed/${encodeURIComponent(id)}/400/300`;
+function photoFor(id: string, kind: "Fine Dining" | "Kuliner Legenda"): string {
+  const tags = kind === "Fine Dining" ? "restaurant,fine,dining" : "food,indonesian,cafe";
+  // angka kunci unik dari id -> foto konsisten per restoran
+  const lock = (Array.from(id).reduce((a, c) => a + c.charCodeAt(0), 0) % 900) + 1;
+  return `https://loremflickr.com/400/300/${tags}/all?lock=${lock}`;
 }
 
 type Seed = {
@@ -95,7 +98,7 @@ export const RESTAURANTS: Restaurant[] = SEEDS.map((s, i) => ({
   priceTier: s.price,
   estimate: ESTIMATES[i % ESTIMATES.length],
   city: s.city,
-  photo: photoFor(s.id),
+  photo: photoFor(s.id, s.kind),
 }));
 
 /** Kategori filter yang tersedia. */
