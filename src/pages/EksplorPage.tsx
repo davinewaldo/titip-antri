@@ -149,7 +149,7 @@ export default function EksplorPage() {
         )}
       </main>
 
-      <ActionBar secondary="Eksplor     ·     Antrean Saya     ·     Riwayat     ·     Profil">
+      <ActionBar>
         <PrimaryButton onClick={handleNext} disabled={!chosen}>
           {chosen ? `Pilih ${shortName(chosen.name)}` : "Pilih restoran"}
         </PrimaryButton>

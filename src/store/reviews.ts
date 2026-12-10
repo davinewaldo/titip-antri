@@ -2,7 +2,6 @@ import {
   addDoc,
   collection,
   onSnapshot,
-  orderBy,
   query,
   serverTimestamp,
   where,
@@ -26,25 +25,36 @@ export type Review = {
 const COL = "reviews";
 
 /**
- * Berlangganan ulasan satu restoran secara real-time (urut terbaru).
- * Memanggil `cb` setiap kali data berubah; kembalikan fungsi untuk berhenti.
+ * Berlangganan ulasan satu restoran secara real-time.
+ * Query HANYA memakai `where` (tidak `orderBy`) agar tidak perlu composite
+ * index di Firestore -- urutan terbaru dikerjakan di sisi klien.
  */
 export function subscribeReviews(
   restaurantId: string,
-  cb: (reviews: Review[]) => void
+  cb: (reviews: Review[]) => void,
+  onError?: (e: unknown) => void
 ) {
-  const q = query(
-    collection(db, COL),
-    where("restaurantId", "==", restaurantId),
-    orderBy("createdAt", "desc")
+  const q = query(collection(db, COL), where("restaurantId", "==", restaurantId));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const rows: Review[] = snap.docs.map((d) => ({
+        id: d.id,
+        ...(d.data() as Omit<Review, "id">),
+      }));
+      // Urutkan terbaru dulu di klien (createdAt bisa null sesaat setelah kirim).
+      rows.sort((a, b) => {
+        const ta = a.createdAt?.toMillis?.() ?? Number.MAX_SAFE_INTEGER;
+        const tb = b.createdAt?.toMillis?.() ?? Number.MAX_SAFE_INTEGER;
+        return tb - ta;
+      });
+      cb(rows);
+    },
+    (err) => {
+      console.error("Gagal membaca ulasan:", err);
+      onError?.(err);
+    }
   );
-  return onSnapshot(q, (snap) => {
-    const rows: Review[] = snap.docs.map((d) => ({
-      id: d.id,
-      ...(d.data() as Omit<Review, "id">),
-    }));
-    cb(rows);
-  });
 }
 
 /** Tulis satu ulasan baru ke Firestore (hanya untuk user yang sudah login). */

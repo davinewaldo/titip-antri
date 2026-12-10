@@ -48,7 +48,11 @@ export default function ReviewSection({
 
   useEffect(() => {
     // Dengarkan ulasan restoran ini secara real-time.
-    const unsub = subscribeReviews(restaurantId, setReviews);
+    const unsub = subscribeReviews(
+      restaurantId,
+      setReviews,
+      () => setError("Gagal memuat ulasan. Periksa Firestore Rules.")
+    );
     return unsub;
   }, [restaurantId]);
 
@@ -61,7 +65,8 @@ export default function ReviewSection({
       setComment("");
       setRating(5);
     } catch (e) {
-      setError("Gagal mengirim ulasan. Coba lagi.");
+      const msg = e instanceof Error ? e.message : String(e);
+      setError(`Gagal mengirim ulasan: ${msg}`);
       console.error(e);
     } finally {
       setSending(false);
