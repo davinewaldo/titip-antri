@@ -9,6 +9,21 @@ import InfoBox from "../components/InfoBox";
 import ActionBar from "../components/ActionBar";
 import PrimaryButton from "../components/PrimaryButton";
 import { useBooking } from "../store/BookingContext";
+import { useAuth } from "../store/AuthContext";
+
+/** Ambil nama tampilan dari akun Google: displayName, atau bagian depan email. */
+function nameFromUser(
+  displayName: string | null | undefined,
+  email: string | null | undefined
+): string {
+  if (displayName && displayName.trim()) return displayName.trim();
+  if (email) {
+    const front = email.split("@")[0].replace(/[._]+/g, " ");
+    // Kapitalkan tiap kata agar lebih rapi
+    return front.replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+  return "";
+}
 
 /** Badge hijau "VIP PARTNER" dsb. */
 function GreenBadge({ children }: { children: string }) {
@@ -45,7 +60,10 @@ const AREA_LABEL: Record<string, string> = {
 export default function PemesanPage() {
   const navigate = useNavigate();
   const booking = useBooking();
-  const [name, setName] = useState(booking.customerName);
+  const { user } = useAuth();
+  // Nama diisi otomatis dari akun Google yang login (nama / depan email).
+  const googleName = nameFromUser(user?.displayName, user?.email);
+  const [name, setName] = useState(googleName || booking.customerName);
   const [phone, setPhone] = useState(booking.customerPhone);
   const [note, setNote] = useState(booking.note);
 
