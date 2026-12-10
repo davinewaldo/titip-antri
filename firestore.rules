@@ -1,0 +1,27 @@
+rules_version = '2';
+
+// Firestore Security Rules untuk TitipAntri.
+// - Siapa pun boleh MEMBACA ulasan (agar ulasan tampil di halaman).
+// - Hanya user yang SUDAH LOGIN boleh MENULIS ulasan, dan ulasan harus
+//   terikat ke uid akunnya sendiri (tidak bisa mengatasnamakan orang lain).
+// - Ulasan tidak boleh diubah atau dihapus dari klien.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /reviews/{reviewId} {
+      allow read: if true;
+
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.comment is string
+        && request.resource.data.comment.size() > 0
+        && request.resource.data.comment.size() <= 1000
+        && request.resource.data.restaurantId is string;
+
+      allow update, delete: if false;
+    }
+  }
+}

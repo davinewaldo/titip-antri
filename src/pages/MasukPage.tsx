@@ -6,6 +6,7 @@ import StageLabel from "../components/StageLabel";
 import StatusBadge from "../components/StatusBadge";
 import ActionBar from "../components/ActionBar";
 import PrimaryButton from "../components/PrimaryButton";
+import { useAuth } from "../store/AuthContext";
 import heroPhoto from "/assets/restaurant-hero.png";
 
 /** Kartu benefit "cara kerja" (ikon + label), 3 buah sejajar. */
@@ -29,6 +30,21 @@ function Benefit({
 /** Halaman 01 — Masuk (layar sambutan). */
 export default function MasukPage() {
   const navigate = useNavigate();
+  const { user, loginWithGoogle } = useAuth();
+
+  // Sudah login -> langsung eksplor. Belum -> login Google dulu, lalu eksplor.
+  const handleStart = async () => {
+    if (user) {
+      navigate("/eksplor");
+      return;
+    }
+    try {
+      await loginWithGoogle();
+      navigate("/eksplor");
+    } catch {
+      // Login dibatalkan: tetap di halaman ini.
+    }
+  };
 
   return (
     <MobileFrame>
@@ -72,8 +88,8 @@ export default function MasukPage() {
       </main>
 
       <ActionBar secondary="Surabaya & Malang · Mitra restoran terverifikasi">
-        <PrimaryButton onClick={() => navigate("/login")}>
-          Masuk & Mulai Antre
+        <PrimaryButton onClick={handleStart}>
+          {user ? "Mulai Antre" : "Masuk dengan Google & Mulai"}
         </PrimaryButton>
       </ActionBar>
     </MobileFrame>

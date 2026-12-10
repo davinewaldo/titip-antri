@@ -1,22 +1,33 @@
 import { ChevronLeft, UserRound, Utensils } from "lucide-react";
 import logo from "/assets/titipantri-logo.png";
+import { useAuth } from "../store/AuthContext";
 
 type TopNavProps =
-  | { variant: "brand"; onAccount?: () => void }
+  | { variant: "brand" }
   | {
       variant: "back";
       title: string;
       onBack?: () => void;
-      onAccount?: () => void;
     };
 
 /**
  * Navigation bar 64px. Dua bentuk:
  *  - "brand": logo + wordmark TitipAntri (halaman welcome / eksplor)
  *  - "back" : chevron kiri + judul halaman (halaman dalam alur)
- * Tombol akun bulat di kanan.
+ * Tombol akun di kanan: menampilkan foto profil bila login Google,
+ * klik = login (bila belum) / logout (bila sudah).
  */
 export default function TopNav(props: TopNavProps) {
+  const { user, loginWithGoogle, logout } = useAuth();
+
+  const handleAccount = () => {
+    if (user) {
+      if (confirm("Keluar dari akun Google?")) logout();
+    } else {
+      loginWithGoogle().catch(() => {});
+    }
+  };
+
   return (
     <header className="flex h-16 w-full shrink-0 items-center gap-2.5 border-b border-line px-4">
       {props.variant === "brand" ? (
@@ -48,15 +59,26 @@ export default function TopNav(props: TopNavProps) {
 
       <button
         type="button"
-        onClick={props.onAccount}
-        aria-label="Akun"
-        className="grid size-[30px] shrink-0 place-items-center rounded-pill"
+        onClick={handleAccount}
+        aria-label={user ? "Keluar" : "Masuk dengan Google"}
+        title={user ? `Masuk sebagai ${user.displayName ?? "akun"}` : "Masuk dengan Google"}
+        className="grid size-[30px] shrink-0 place-items-center overflow-hidden rounded-pill"
         style={{
-          background: props.variant === "brand" ? "#ffc174" : "transparent",
-          border: props.variant === "back" ? "1px solid #27272a" : "none",
+          background: user
+            ? "transparent"
+            : props.variant === "brand"
+              ? "#ffc174"
+              : "transparent",
+          border: !user && props.variant === "back" ? "1px solid #27272a" : "none",
         }}
       >
-        {props.variant === "brand" ? (
+        {user && user.photoURL ? (
+          <img
+            src={user.photoURL}
+            alt={user.displayName ?? "Akun"}
+            className="size-full object-cover"
+          />
+        ) : props.variant === "brand" && !user ? (
           <Utensils className="size-4 text-amber-ink" />
         ) : (
           <UserRound className="size-4 text-white" />

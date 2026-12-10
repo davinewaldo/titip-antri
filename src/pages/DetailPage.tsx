@@ -7,6 +7,7 @@ import StageLabel from "../components/StageLabel";
 import ActionBar from "../components/ActionBar";
 import PrimaryButton from "../components/PrimaryButton";
 import { useBooking } from "../store/BookingContext";
+import ReviewSection from "../components/ReviewSection";
 import detailPhoto from "/assets/resto-detail.png";
 
 const guestOptions = ["1", "2", "4", "6", "8+"];
@@ -125,6 +126,9 @@ export default function DetailPage() {
             );
           })}
         </div>
+
+        {/* Ulasan restoran (Login Google + Firestore) */}
+        <ReviewSection restaurantId={booking.restaurant.id} />
       </main>
 
       <ActionBar secondary={`${guest} tamu · ${areas.find((a) => a.key === area)?.title}`}>
