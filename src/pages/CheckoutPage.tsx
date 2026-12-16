@@ -10,6 +10,8 @@ import DetailRow from "../components/DetailRow";
 import ActionBar from "../components/ActionBar";
 import PrimaryButton from "../components/PrimaryButton";
 import { useBooking } from "../store/BookingContext";
+import { useAuth } from "../store/AuthContext";
+import { addOrder } from "../store/orders";
 
 /** Badge hijau "VIP PARTNER" (sesuai revisi Figma Page 7). */
 function GreenBadge({ children }: { children: string }) {
@@ -33,13 +35,39 @@ const AREA_LABEL: Record<string, string> = {
 export default function CheckoutPage() {
   const navigate = useNavigate();
   const booking = useBooking();
+  const { user } = useAuth();
   const [agree, setAgree] = useState(booking.consent);
+  const [saving, setSaving] = useState(false);
 
   const areaLabel = AREA_LABEL[booking.area] ?? booking.area;
 
-  const handleConfirm = () => {
-    if (!agree) return;
+  const handleConfirm = async () => {
+    if (!agree || saving) return;
     booking.set("consent", true);
+
+    // Simpan pesanan ke Firestore agar muncul di panel admin.
+    // Hanya bila user login; kegagalan simpan tidak menghalangi tiket tampil.
+    if (user) {
+      try {
+        setSaving(true);
+        await addOrder(user, {
+          customerName: booking.customerName,
+          customerPhone: booking.customerPhone,
+          restaurantId: booking.restaurant.id,
+          restaurantName: booking.restaurant.name,
+          guestCount: Number(booking.guestCount) || 0,
+          area: booking.area,
+          note: booking.note,
+          queueCode: booking.queueCode,
+          ticketId: booking.ticketId,
+        });
+      } catch (e) {
+        console.error("Gagal menyimpan pesanan:", e);
+      } finally {
+        setSaving(false);
+      }
+    }
+
     navigate("/tiket");
   };
 
@@ -97,8 +125,8 @@ export default function CheckoutPage() {
       </main>
 
       <ActionBar secondary="Tidak ada pembayaran untuk layanan promo ini.">
-        <PrimaryButton onClick={handleConfirm} disabled={!agree}>
-          Konfirmasi &amp; Terbitkan Tiket
+        <PrimaryButton onClick={handleConfirm} disabled={!agree || saving}>
+          {saving ? "Menyimpan..." : "Konfirmasi & Terbitkan Tiket"}
         </PrimaryButton>
       </ActionBar>
     </MobileFrame>
