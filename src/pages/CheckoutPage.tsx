@@ -45,6 +45,17 @@ export default function CheckoutPage() {
     if (!agree || saving) return;
     booking.set("consent", true);
 
+    // Buat nomor antrean & tiket ID acak agar unik tiap pesanan (profesional).
+    const letter = "ABCDEF"[Math.floor(Math.random() * 6)];
+    const num = String(Math.floor(Math.random() * 900) + 100); // 100..999
+    const queueCode = `${letter}-${num}`;
+    const ticketId = `TA-${new Date().getFullYear()}-${num}${Math.floor(
+      Math.random() * 9
+    )}`;
+    // Simpan ke booking agar halaman Tiket menampilkan nomor yang sama.
+    booking.set("queueCode", queueCode);
+    booking.set("ticketId", ticketId);
+
     // Simpan pesanan ke Firestore agar muncul di panel admin.
     // Hanya bila user login; kegagalan simpan tidak menghalangi tiket tampil.
     if (user) {
@@ -58,8 +69,8 @@ export default function CheckoutPage() {
           guestCount: Number(booking.guestCount) || 0,
           area: booking.area,
           note: booking.note,
-          queueCode: booking.queueCode,
-          ticketId: booking.ticketId,
+          queueCode,
+          ticketId,
         });
       } catch (e) {
         console.error("Gagal menyimpan pesanan:", e);
