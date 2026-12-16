@@ -1,8 +1,10 @@
 import {
   addDoc,
   collection,
+  doc,
   onSnapshot,
   serverTimestamp,
+  updateDoc,
   type Timestamp,
 } from "firebase/firestore";
 import { db } from "../firebase";
@@ -80,4 +82,9 @@ export function subscribeAllOrders(
       onError?.(err);
     }
   );
+}
+
+/** Ubah status satu pesanan (admin menandai Dipanggil / Selesai). */
+export async function updateOrderStatus(orderId: string, status: string) {
+  await updateDoc(doc(db, COL, orderId), { status });
 }

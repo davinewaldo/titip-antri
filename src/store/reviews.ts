@@ -1,6 +1,8 @@
 import {
   addDoc,
   collection,
+  deleteDoc,
+  doc,
   onSnapshot,
   query,
   serverTimestamp,
@@ -102,4 +104,9 @@ export async function addReview(
     comment: comment.trim(),
     createdAt: serverTimestamp(),
   });
+}
+
+/** Hapus satu ulasan (moderasi admin). */
+export async function deleteReview(reviewId: string) {
+  await deleteDoc(doc(db, COL, reviewId));
 }
