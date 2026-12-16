@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import MobileFrame from "../components/MobileFrame";
 import TopNav from "../components/TopNav";
@@ -61,11 +61,19 @@ export default function PemesanPage() {
   const navigate = useNavigate();
   const booking = useBooking();
   const { user } = useAuth();
-  // Nama diisi otomatis dari akun Google yang login (nama / depan email).
-  const googleName = nameFromUser(user?.displayName, user?.email);
-  const [name, setName] = useState(googleName || booking.customerName);
+  const [name, setName] = useState(booking.customerName);
   const [phone, setPhone] = useState(booking.customerPhone);
   const [note, setNote] = useState(booking.note);
+  // Nama sudah diubah manual oleh user? jangan timpa dengan nama Google.
+  const nameEdited = useRef(false);
+
+  // Isi nama otomatis dari akun Google saat login termuat (asinkron),
+  // selama user belum mengetik nama sendiri.
+  useEffect(() => {
+    if (nameEdited.current) return;
+    const g = nameFromUser(user?.displayName, user?.email);
+    if (g) setName(g);
+  }, [user]);
 
   const valid = name.trim().length > 1 && phone.trim().length >= 8;
   const areaLabel = AREA_LABEL[booking.area] ?? booking.area;

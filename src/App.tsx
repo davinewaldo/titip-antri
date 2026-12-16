@@ -8,6 +8,7 @@ import TiketPage from "./pages/TiketPage";
 import MenungguPage from "./pages/MenungguPage";
 import DipanggilPage from "./pages/DipanggilPage";
 import CheckinPage from "./pages/CheckinPage";
+import AdminPage from "./pages/AdminPage";
 
 /**
  * Rute aplikasi TitipAntri.
@@ -27,6 +28,7 @@ export default function App() {
       <Route path="/menunggu" element={<MenungguPage />} />
       <Route path="/dipanggil" element={<DipanggilPage />} />
       <Route path="/checkin" element={<CheckinPage />} />
+      <Route path="/admin" element={<AdminPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

@@ -8,11 +8,15 @@ import ActionBar from "../components/ActionBar";
 import PrimaryButton from "../components/PrimaryButton";
 import { useBooking, type Restaurant } from "../store/BookingContext";
 import { RESTAURANTS, CATEGORIES, CITIES } from "../data/restaurants";
+import { useAuth } from "../store/AuthContext";
+import { isAdminEmail, adminListEmpty } from "../store/admin";
 
 /** Halaman 04 — Eksplor Restoran (daftar restoran Surabaya & Malang). */
 export default function EksplorPage() {
   const navigate = useNavigate();
   const booking = useBooking();
+  const { user } = useAuth();
+  const showAdmin = !!user && (isAdminEmail(user.email) || adminListEmpty());
   const [city, setCity] = useState<string>("Surabaya");
   const [category, setCategory] = useState<string>("Semua");
   const [query, setQuery] = useState("");
@@ -146,6 +150,16 @@ export default function EksplorPage() {
           <p className="w-full py-6 text-center text-xs text-muted">
             Tidak ada restoran yang cocok dengan filter "{query || category}".
           </p>
+        )}
+
+        {showAdmin && (
+          <button
+            type="button"
+            onClick={() => navigate("/admin")}
+            className="mt-1 w-full rounded-card border border-line bg-[#131316] px-4 py-3 text-left text-[11px] font-semibold text-amber-soft"
+          >
+            🛡️ Panel Admin / Pihak Restoran — lihat semua ulasan pelanggan
+          </button>
         )}
       </main>
 
